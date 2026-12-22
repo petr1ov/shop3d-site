@@ -1,0 +1,97 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DRIZZLE — Spring Rain</title>
+<style>
+*{box-sizing:border-box}body{margin:0;--ink:#321310;--sun:#ffbf24;--bg:#f7dbca;background:var(--bg);color:var(--ink);font:16px Arial,sans-serif}button{cursor:pointer;font:inherit;color:inherit;border:0;background:none;padding:0;font-weight:900;touch-action:manipulation}button:hover,.pick,.filled{background:var(--sun)}button:focus-visible{outline:3px solid #905421;outline-offset:4px}
+header{overflow:hidden;background:var(--sun);font-size:clamp(14px,1.56vw,25px);font-weight:1000;letter-spacing:.035em;line-height:2}header div{display:flex;width:max-content;animation:run 36s linear infinite}header span{white-space:pre;padding-right:2.3em}@keyframes run{to{transform:translateX(-50%)}}
+main{height:calc(100svh - clamp(28px,3.12vw,50px));min-height:460px;position:relative;overflow:hidden}
+nav,footer,.arrows,.row{display:flex;align-items:center;justify-content:space-between}
+nav{margin:0 5%;height:16%;font-size:clamp(14px,1.55vw,25px);position:relative;z-index:5}#home:hover{background:none;text-decoration:underline}
+#logo{background:var(--sun);border:2px solid;border-radius:50%;font-size:clamp(24px,3vw,60px);padding:.23em .77em;position:absolute;left:50%;transform:translateX(-50%) skewX(-6deg);letter-spacing:-.055em;font-weight:1000}
+.pill{border:1.6px solid;border-radius:5em;padding:.58em 1.3em}#bag span{margin-left:1em}
+#rack{position:absolute;left:4.3%;width:91.4%;top:23%;height:56%;transition:.55s;transform-origin:left top;border-top:solid 2px;border-radius:1px;box-shadow:inset 0 4px var(--bg),inset 0 6px var(--ink);display:flex;justify-content:space-between;padding:0 2%}
+#rack:before,#rack:after{content:"";position:absolute;width:.95vw;height:3.3vw;top:-1.4vw;left:-.45vw;background:radial-gradient(circle at 50% 18%,var(--bg) 7%,transparent 8%),radial-gradient(circle at 50% 82%,var(--bg) 7%,transparent 8%),var(--ink);border-radius:2px}#rack:after{left:auto;right:-.45vw}
+.item{height:100%;position:relative;width:12%;transition:width .46s cubic-bezier(.25,.8,.3,1);flex:none}
+.item:hover,#big:hover{background:none}.item.on{width:26%;z-index:2}
+figure{margin:0;position:absolute;top:-2px;left:50%;height:88%;width:100%;transform:translateX(-50%);transform-origin:50% 0;transition:transform .4s,height .4s,opacity .24s;pointer-events:none}
+figure img{position:absolute;top:10%;left:0;width:100%;height:90%;object-fit:fill}
+figure svg{position:absolute;top:0;left:calc(50% - 17px);width:34px;height:12%;overflow:visible}
+.front{height:100%}.item:not(.on) .front,.on .side{transform:translateX(-50%) scaleX(.44) rotate(6deg);opacity:0}
+.on .front,#big figure{animation:swing .85s ease-out}
+@keyframes swing{0%{rotate:0deg}32%{rotate:-7deg}65%{rotate:3deg}100%{rotate:0deg}}
+.c0{filter:hue-rotate(-47deg) saturate(1.6) brightness(.82)}.c5{filter:grayscale(.94) sepia(.16) opacity(.65)}
+footer{position:absolute;bottom:4.6%;left:4%;right:4%;font-size:clamp(16px,1.85vw,35px)}h1,h2{font-size:clamp(32px,3.8vw,76px);letter-spacing:-.045em;font-weight:1000;margin:0 0 .07em}#view{font-size:clamp(14px,1.55vw,28px);padding:.68em 2.9em}
+.detail #rack{transform:translate(4%,0) scale(.5);opacity:.2;pointer-events:none}
+.detail footer,main:not(.detail) #product{display:none}
+#big{position:absolute;top:11%;height:80%;width:min(37vw,64vh);left:34%;transform:translateX(-50%)}#tag{position:absolute;top:17%;left:78%;background:var(--ink);color:var(--sun);writing-mode:vertical-rl;transform:rotate(190deg);font:bold clamp(18px,2.3vw,42px) monospace;padding:.6em .4em 1.05em;border-radius:.24em}#tag:after{content:'';position:absolute;top:88%;left:50%;width:2px;height:75%;background:var(--ink);border-bottom:6px solid;border-color:var(--ink)}#tag:before{content:'';position:absolute;top:84%;left:43%;width:.28em;height:.28em;background:var(--bg);border-radius:50%}
+article{position:absolute;top:52%;left:64%;width:27%;transform:translateY(-45%);font-size:clamp(16px,1.85vw,33px)}p,output{font-family:monospace;margin:.2em 0 1.3em}.sizes{display:flex;gap:4%}.sizes button,.arrows button,.qty{border:1px solid;border-radius:.25em;width:22%;aspect-ratio:1.12}.action{width:100%;padding:.72em;background:var(--ink);color:var(--bg);border-radius:.22em;margin:.8em 0 1.3em;font-size:1.1em}.action:hover,.action.done{background:var(--sun);color:var(--ink)}.arrows button,.qty{border-radius:100%;aspect-ratio:1;width:25%;display:grid;place-items:center}.arrows svg{width:52%}output{margin:0;font-size:.85em}
+dialog{background:var(--bg);color:inherit;border:0;margin:0 0 0 auto;width:min(460px,100%);height:100%;max-height:100%;max-width:100%;padding:28px}dialog::backdrop{background:#260e0a66}dialog h2{font-size:32px}.row{gap:12px;border-bottom:1px solid;padding:20px 0}.qty{width:34px;font-size:20px;flex:none}.row canvas{position:static;transform:none;width:66px;height:66px}.row div{flex:1}small{display:block;margin-top:6px}#mini{display:none}
+@media(max-aspect-ratio:1.38/1) and (min-width:701px){#rack{height:36vw;top:calc(50% - 18vw)}#big{height:48vw;top:calc(52% - 24vw)}}
+@media(max-width:700px){main{min-height:580px}nav{height:13%;font-size:12px;margin:0 4%}#logo{font-size:21px;padding:.3em .55em}#bag{padding:.65em .9em}#bag span{margin-left:.4em}#rack{width:222vw;left:50%;height:min(84vw,51%);top:21%;transform:translateX(var(--offset));padding:0;gap:0;justify-content:space-around}#rack:before,#rack:after{display:none}.item{width:11%}.item.on{width:31%}footer{bottom:5%;flex-wrap:wrap;gap:22px;left:6%;right:6%}#view{padding:.8em 1em}#mini{display:flex;width:100%;justify-content:center;gap:24px}#mini button,.arrows button{width:43px}.detail #rack{display:none}#big{top:14%;height:43%;width:min(68vw,34svh);left:50%}article{top:60%;width:84%;left:8%;transform:none}p{margin-bottom:.6em}.sizes button{height:44px;aspect-ratio:auto}.action{margin:.6em 0}.detail h2{font-size:30px}#tag{left:86%}#mini output{font-size:15px}}
+@media(min-aspect-ratio:19/10){#rack{height:59%}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+canvas{height:100%;width:auto;aspect-ratio:1;position:absolute;top:0;left:50%;transform:translateX(-50%);pointer-events:none}
+.item canvas{height:82%;transition:height .42s;top:-3px}
+.item.on canvas{height:94%}
+#big{touch-action:none;cursor:grab}#big:active{cursor:grabbing}
+#tag{pointer-events:none;left:93%}
+#big small{position:absolute;top:98%;width:100%;text-align:center;left:0;font:700 13px Arial;letter-spacing:.09em}
+#logo{letter-spacing:-.05em}
+@media(max-width:700px){#big small{top:99%;font-size:11px}#tag{left:87%}#logo{font-size:18px}#rack{height:min(81vw,48%)}}
+</style>
+<header><div></div></header>
+<main><nav><button id=home>COLLECTION 04</button><button id=logo>DRIZZLE</button><button class=pill id=bag>BAG <span>00</span></button></nav>
+<section id=rack></section>
+<footer><div aria-live=polite><h1></h1><span id=price></span></div><button class=pill id=view>VIEW THE COAT</button><div class=arrows id=mini></div></footer>
+<section id=product><button id=big aria-label="Drag to rotate 360 degrees or tap to turn coat"></button><article><h2></h2><p></p><div class=sizes></div><button id=add class=action>ADD TO BAG</button><div class=arrows></div></article></section></main>
+<dialog><div class=row><h2>Shopping bag</h2><button class=qty aria-label="Close bag" onclick="this.closest('dialog').close()">×</button></div><section id=lines></section></dialog>
+<script src="drape.js"></script><script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],rack=$('#rack'),main=$('main'),big=$('#big'),lines=$('#lines'),modal=$('dialog')
+const coats=[['Cherry','Cherry red',60],['Cloud','Sky blue',62],['Duck','Sunshine yellow',64],['Pond','Frog print',68],['Candy','Coral stripe',66],['Mist','Smoky clear',60]]
+let i=2,size=6,cart=[],timer
+try{cart=JSON.parse(localStorage.drizzle||localStorage.getItem('mizzle')||'[]')}catch{}
+const pad=n=>String(n).padStart(2,'0')
+$('header div').innerHTML='<span>DRIZZLE  /  SPRING RAIN  ●  MADE TO SPLASH</span>'.repeat(12)
+let models=[],active,drag,blockClick=false
+coats.forEach(([name],n)=>{
+ let b=document.createElement('button');b.className='item'+(n===2?' on':'');b.ariaLabel=name+' Coat';
+ let canvas=document.createElement('canvas');b.append(canvas);rack.append(b);
+ models.push(makeModel(canvas,n,n===2?0:-1.46));
+ b.onpointerenter=e=>{if(e.pointerType==='mouse'&&innerWidth>700&&n!==i)show(n)};
+ b.onclick=()=>{if(i===n)openCoat();else show(n)}
+})
+for(let el of all('.arrows')){el.innerHTML='<button aria-label="Previous coat"></button><output></output><button aria-label="Next coat"></button>';[...el.querySelectorAll('button')].forEach((b,k)=>{b.innerHTML='<svg viewBox="0 0 32 24" style="transform:rotate('+180*k+'deg)"><path d="M31 12H2M13 1L2 12L13 23" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>';b.onclick=()=>show(i+2*k-1)})}
+for(let y of [2,4,6,8]){let b=document.createElement('button');b.textContent=y+'Y';b.onclick=()=>{size=y;select()};$('.sizes').append(b)}
+function select(){all('.sizes button').forEach(b=>{let yes=parseInt(b.textContent)===size;b.classList.toggle('pick',yes);b.setAttribute('aria-pressed',yes)});clearTimeout(timer);$('#add').classList.remove('done');$('#add').textContent='ADD TO BAG'}
+function turn(){
+ if(!main.classList.contains('detail'))return;
+ big.innerHTML='<canvas></canvas><span id=tag>$'+coats[i][2]+'</span><small>↔ DRAG TO ROTATE · 360°</small>';
+ active=makeModel(big.querySelector('canvas'),i,reduced?0:-.52);active.set(0)
+}
+big.onpointerdown=e=>{
+ if(!active)return;
+ big.setPointerCapture(e.pointerId);blockClick=false;
+ drag={x:e.clientX,a:active.angle,prev:e.clientX,time:e.timeStamp,speed:0}
+}
+big.onpointermove=e=>{
+ if(!drag)return;
+ let dx=e.clientX-drag.x,scale=TAU/big.clientWidth;
+ if(abs(dx)>4)blockClick=true;
+ drag.speed=(e.clientX-drag.prev)*scale/max(8,e.timeStamp-drag.time);
+ drag.time=e.timeStamp;drag.prev=e.clientX;
+ active.set(drag.a+dx*scale)
+}
+big.onpointerup=e=>{
+ if(drag&&blockClick&&e.timeStamp-drag.time<90)active.set(active.angle+max(-1.2,min(1.2,drag.speed*90)))
+ drag=null
+}
+big.onpointercancel=()=>drag=null;
+big.onclick=e=>{if(!blockClick||e.detail===0)active.set(active.angle+PI);blockClick=false}
+let resizeTimer;window.onresize=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{models.forEach(m=>m.refresh());active?.refresh()},130)}
+function show(n){i=(n+6)%6;let [name,color,cost]=coats[i];models.forEach((m,j)=>m.set(i===j?0:-1.46));all('.item').forEach((b,j)=>b.classList.toggle('on',j===i));rack.style.setProperty('--offset',-(16.667+i*13.333)+'%');$('h1').textContent=$('article h2').textContent=name+' Coat';$('#price').textContent='$'+cost;$('article p').textContent=color;all('output').forEach(o=>o.textContent=pad(i+1)+' / 06');turn();select()}
+function openCoat(){main.classList.add('detail');rack.inert=true;$('#home').textContent='BACK TO RAIL';show(i)}
+function back(){main.classList.remove('detail');rack.inert=false;$('#home').textContent='COLLECTION 04'}
+$('#home').onclick=$('#logo').onclick=back;$('#view').onclick=openCoat
+function save(){try{localStorage.drizzle=JSON.stringify(cart)}catch{}$('#bag span').textContent=pad(cart.reduce((a,b)=>a+b.q,0));$('#bag').classList.toggle('filled',!!cart.length)}
+$('#add').onclick=()=>{let it=cart.find(x=>x.n===i&&x.y===size);if(it)it.q++;else cart.push({n:i,y:size,q:1});save();$('#add').textContent='IN THE BAG';$('#add').classList.add('done');clearTimeout(timer);timer=setTimeout(select,1300)}
+function bag(){lines.innerHTML='';let total=0;cart.forEach(({n,y,q},j)=>{let row=document.createElement('div');row.className='row';total+=coats[n][2]*q;row.innerHTML='<canvas></canvas><div><b>'+coats[n][0]+' Coat</b><small>'+y+'Y · $'+coats[n][2]*q+'</small></div><button class=qty aria-label="Decrease quantity">−</button>'+q+'<button class=qty aria-label="Increase quantity">+</button>';row.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{cart[j].q+=2*k-1;if(!cart[j].q)cart.splice(j,1);save();bag()});lines.append(row);makeModel(row.querySelector("canvas"),n,0)});lines.insertAdjacentHTML('beforeend',total?'<div class=row><b>Total</b><b>$'+total+'</b></div><button class=action id=checkout>DEMO CHECKOUT</button>':'<p>Your bag is empty.</p><button class=action onclick="modal.close();back()">BACK TO RAIL</button>');if(total)$('#checkout').onclick=()=>{lines.innerHTML='<h3>Demo complete</h3><p>No payment was taken or order placed.</p><button class=action onclick="modal.close();back()">BACK TO RAIL</button>';cart=[];save()};if(!modal.open)modal.showModal()}
+$('#bag').onclick=bag;document.onkeydown=e=>{if(modal.open)return;if(e.key==='Escape')back();if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)}
+let start;main.ontouchstart=e=>start=big.contains(e.target)?null:e.touches[0].clientX;main.addEventListener('touchend',e=>{if(start===null)return;let d=start-e.changedTouches[0].clientX;if(Math.abs(d)>40){e.preventDefault();show(i+Math.sign(d))}},{passive:false});show(2);save()
+</script></html>
