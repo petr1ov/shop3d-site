@@ -1,0 +1,81 @@
+#intro{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:#f7dbca;color:#321310;animation:away .36s .62s both;pointer-events:none}
+#intro b{background:#ffbf24;border:2px solid;border-radius:50%;padding:.28em .76em;font:italic 1000 clamp(36px,5vw,86px) Arial;letter-spacing:-.07em;animation:arrive .62s both}
+@keyframes away{to{opacity:0;visibility:hidden}}
+@keyframes arrive{from{transform:scale(.66) rotate(-10deg);opacity:0}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}}
+body.night{--ink:#fff2dc;--bg:#182139}
+body.night main{background:radial-gradient(ellipse at 45% 40%,#485779 0%,#182139 72%)}
+body.night.wet main{background:radial-gradient(ellipse at 45% 40%,#394762,#101526 75%)}
+body.night :is(header,#logo,#view,.pick,.filled,button:hover,button[aria-pressed=true]){color:#321310}
+body.night #view:hover{background:#ffdf89}
+body.night #tag{background:#13152b}
+body.night #rack{color:#f0ddbd}
+body.night .item:hover,body.night #big:hover{color:inherit}
+main:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,#fff,#e1ebff00);opacity:var(--flash,0);z-index:3}
+.round{border:1.5px solid;border-radius:50%;width:clamp(40px,3.8vw,65px);aspect-ratio:1;display:inline-grid;place-items:center;position:relative}
+.round svg{width:51%;height:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+#saved.has:after{content:"";position:absolute;right:0;top:0;width:9px;height:9px;border-radius:100%;background:#dc3348;border:1px solid}
+#night[aria-pressed=true],.love[aria-pressed=true]{background:var(--sun)}
+.love[aria-pressed=true] svg{fill:currentColor}
+#lang{font-size:clamp(13px,1.12vw,18px)}
+.tools{gap:clamp(6px,.68vw,14px)}
+nav{margin:0 4%}
+#home{font-size:clamp(13px,1.25vw,21px);margin-right:.6vw}
+h1,article h2{display:inline-block;vertical-align:middle;font-size:clamp(28px,3.35vw,64px)}
+.love{margin-left:.7em;vertical-align:middle;width:clamp(32px,3vw,52px)}
+#price{display:block}
+article{width:29%;left:63%;font-size:clamp(16px,1.48vw,26px)}
+article p{margin:.4em 0 1.1em}
+#modes{display:flex;gap:4px;border:1px solid;padding:3px;border-radius:50px;margin-bottom:1.25em}
+#modes button{flex:1;padding:.68em .15em;border-radius:50px;font-size:clamp(14px,1.13vw,20px)}
+#modes button[aria-pressed=true]{background:var(--sun)}
+main:not(.gpu) #modes{display:none}
+article .arrows button{width:19%}
+.choose{text-align:left;flex:1}
+.choose:hover{background:transparent;text-decoration:underline}
+#lines{padding-top:20px}
+.macro #stage{clip-path:inset(14% 41% 10% 5% round 2vw)}
+.macro #tag,.packing #tag,.fit #tag{display:none}
+#big small{z-index:6}
+#big{width:min(45vw,70vh)}
+#tag{left:87%}
+#big small:after{display:none}
+body.night #home:hover{color:#fff}
+body.night .choose:hover{color:inherit}
+@media(min-width:701px) and (max-width:1040px){
+ #weather span{display:none}#weather{padding:0;aspect-ratio:1}
+ #home{max-width:90px}article{width:34%;left:62%}
+ #logo{font-size:2.65vw}
+ #bag{padding:.72em 1em}#bag span{margin-left:.25em}
+ article h2{font-size:2.85vw}
+}
+@media(max-width:700px){
+ #logo{font-size:clamp(16px,4.6vw,24px);padding:.3em .64em;top:13px}
+ nav{height:105px;align-items:end;padding-bottom:8px}
+ .tools{gap:7px}
+ .round,#weather,#sound,.detail #weather{width:35px;height:35px}
+ #weather{padding:0}#weather span{display:none}
+ #home{max-width:48px;font-size:11px}
+ #bag{padding:.7em .85em}#bag span{margin:0}
+ #big{top:109px;width:85vw;height:min(39%,84vw)}
+ #big small{font-size:10px;letter-spacing:.025em;top:97%}
+ #big small:after{display:none}
+ article{left:7%;width:86%;top:calc(129px + min(39%,84vw))}
+ article h2{font-size:25px}
+ article .love{height:30px;width:30px}
+ article p{margin:.14em 0 .62em;font-size:14px}
+ #modes{margin-bottom:.68em}
+ #modes button{padding:.45em .15em}
+ .sizes button{height:40px}
+ article .arrows button{width:38px}
+ article .action{padding:.6em;margin:.54em 0}
+ .macro #stage{clip-path:inset(106px 4% calc(100% - 109px - min(37%,79vw)) 4% round 20px)}
+ main.detail{min-height:690px}
+ #rack{top:max(135px,21%)}
+ footer h1{font-size:clamp(21px,6.6vw,32px)}
+ footer .love{width:30px;height:30px;margin-left:5px}
+ #view{font-size:12px}
+ #tag{left:87%}
+}
+@media(max-width:375px){.tools{gap:4px}.round,#weather,#sound,.detail #weather{width:31px;height:31px}#bag{font-size:10px}#home{font-size:10px;max-width:39px}footer h1{font-size:20px}}
+@media(max-height:635px) and (min-width:701px){article{top:48%;font-size:16px}article h2{font-size:28px}article .arrows button{width:44px}.sizes button{height:46px}#modes{margin-bottom:10px}article .action{margin:.6em 0}}

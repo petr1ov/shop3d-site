@@ -35,4 +35,36 @@ dec=obj.modifiers.new('Web','DECIMATE')
 dec.ratio=.59
 dec.delimit={'MATERIAL'}
 bpy.ops.object.modifier_apply(modifier=dec.name)
+# MANNEQUIN
+# Turned display form and boots, built in the same coordinate system as the shell.
+import math
+pieces=[]
+def lathe(name,rings):
+ verts=[]; faces=[]
+ for j,(y,x,z,w,d) in enumerate(rings):
+  for k in range(32):
+   a=k*math.pi/16
+   verts.append((x+w*math.sin(a),-z-d*math.cos(a),-y))
+   if j:
+    i=j*32+k; n=j*32+(k+1)%32
+    faces.append((i-32,i,n,n-32))
+ m=bpy.data.meshes.new(name)
+ m.from_pydata(verts,[],faces)
+ o=bpy.data.objects.new(name,m);bpy.context.collection.objects.link(o)
+ if not bpy.data.materials.get(name):bpy.data.materials.new(name)
+ m.materials.append(bpy.data.materials[name])
+ for f in m.polygons:f.use_smooth=True
+ bpy.context.view_layer.objects.active=o
+ mod=o.modifiers.new('Finish','SUBSURF');mod.levels=1
+ bpy.ops.object.modifier_apply(modifier=mod.name)
+ pieces.append(o)
+lathe('Form',[(y,0,z,w,d) for y,z,w,d in [(-.223,0,0,0),(-.21,0,.075,.07),(-.17,0,.114,.107),(-.079,0,.122,.122),(.005,.01,.102,.108),(.057,.047,.053,.068),(.069,.04,.02,.03),(.059,0,.065,.057),(.135,0,.069,.064),(.189,0,.139,.085),(.22,0,.152,.084),(.33,0,.141,.074),(.36,0,0,0)]])
+for s in [-1,1]:
+ def limb(name,rows):lathe(name,[(y,s*x,z,w,d) for y,x,z,w,d in rows])
+ limb('Form',[(.69,.302,.037,.04,.035),(.76,.324,.04,.038,.032),(.793,.326,.058,.036,.049),(.846,.33,.063,.026,.036),(.878,.328,.074,0,0)])
+ limb('Form',[(.81,.10,0,.066,.068),(.968,.10,0,.061,.053),(1.06,.103,0,.051,.05),(1.155,.105,-.01,.05,.055),(1.31,.106,0,.04,.04)])
+ limb('Boot',[(1.126,.106,0,0,0),(1.126,.106,0,.071,.076),(1.14,.106,0,.073,.08),(1.16,.106,0,.064,.073),(1.29,.106,0,.055,.066),(1.32,.106,.046,.067,.115),(1.342,.106,.064,.072,.142),(1.396,.106,.064,.075,.144),(1.403,.106,.064,.066,.14),(1.404,.106,.064,0,0)])
+bpy.ops.object.select_all(action='SELECT')
+bpy.context.view_layer.objects.active=obj
+bpy.ops.object.join()
 bpy.ops.export_scene.gltf(filepath=str(base/'coat.glb'),export_format='GLB',export_yup=True,export_normals=True,export_materials='EXPORT')
