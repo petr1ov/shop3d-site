@@ -35,63 +35,43 @@ canvas{height:100%;width:auto;aspect-ratio:1;position:absolute;top:0;left:50%;tr
 #big small{position:absolute;top:98%;width:100%;text-align:center;left:0;font:700 13px Arial;letter-spacing:.09em}
 #logo{letter-spacing:-.05em}
 @media(max-width:700px){#big small{top:99%;font-size:11px}#tag{left:87%}#logo{font-size:18px}#rack{height:min(81vw,48%)}}
-</style>
+</style><link rel=stylesheet href="atmosphere.css">
 <header><div></div></header>
-<main><nav><button id=home>COLLECTION 04</button><button id=logo>DRIZZLE</button><button class=pill id=bag>BAG <span>00</span></button></nav>
+<main><canvas id=storm aria-hidden=true></canvas><nav><div class=tools><button id=home>COLLECTION 04</button><button id=weather aria-pressed=false aria-label="Rain mode" title="Rain mode"><svg viewBox="0 0 24 24"><path d="M6 15a5 5 0 0 1 0-10 6 6 0 0 1 11 2 4 4 0 1 1 1 8M9 14l-2 5m6-5-3 8m7-8-2 5"/></svg><span>RAIN MODE</span></button></div><button id=logo>DRIZZLE</button><div class=tools><button id=sound aria-pressed=false aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class=off d="M16 10l5 5m0-5-5 5"/><path class=on d="M16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button><button class=pill id=bag>BAG <span>00</span></button></div></nav>
 <section id=rack></section>
-<footer><div aria-live=polite><h1></h1><span id=price></span></div><button class=pill id=view>VIEW THE COAT</button><div class=arrows id=mini></div></footer>
+<footer><div aria-live=polite><h1></h1><span id=price></span></div><button class=pill id=view>VIEW THE COAT <svg viewBox="0 0 30 20"><path d="M0 10H28L19 1M28 10L19 19"/></svg></button><div class=arrows id=mini></div></footer>
 <section id=product><button id=big aria-label="Drag to rotate 360 degrees or tap to turn coat"></button><article><h2></h2><p></p><div class=sizes></div><button id=add class=action>ADD TO BAG</button><div class=arrows></div></article></section></main>
 <dialog><div class=row><h2>Shopping bag</h2><button class=qty aria-label="Close bag" onclick="this.closest('dialog').close()">×</button></div><section id=lines></section></dialog>
-<script src="drape.js"></script><script>
+<script src="studio.js"></script><script src="atelier.js"></script><script src="drape.js"></script><script>
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],rack=$('#rack'),main=$('main'),big=$('#big'),lines=$('#lines'),modal=$('dialog')
 const coats=[['Cherry','Cherry red',60],['Cloud','Sky blue',62],['Duck','Sunshine yellow',64],['Pond','Frog print',68],['Candy','Coral stripe',66],['Mist','Smoky clear',60]]
 let i=2,size=6,cart=[],timer
 try{cart=JSON.parse(localStorage.drizzle||localStorage.getItem('mizzle')||'[]')}catch{}
 const pad=n=>String(n).padStart(2,'0')
 $('header div').innerHTML='<span>DRIZZLE  /  SPRING RAIN  ●  MADE TO SPLASH</span>'.repeat(12)
-let models=[],active,drag,blockClick=false
+let models=[],active,blockClick=false
 coats.forEach(([name],n)=>{
  let b=document.createElement('button');b.className='item'+(n===2?' on':'');b.ariaLabel=name+' Coat';
  let canvas=document.createElement('canvas');b.append(canvas);rack.append(b);
  models.push(makeModel(canvas,n,n===2?0:-1.46));
- b.onpointerenter=e=>{if(e.pointerType==='mouse'&&innerWidth>700&&n!==i)show(n)};
+ b.onpointerenter=e=>{if(!pull&&!suppress&&e.pointerType==='mouse'&&innerWidth>700&&n!==i)show(n)};
  b.onclick=()=>{if(i===n)openCoat();else show(n)}
 })
-for(let el of all('.arrows')){el.innerHTML='<button aria-label="Previous coat"></button><output></output><button aria-label="Next coat"></button>';[...el.querySelectorAll('button')].forEach((b,k)=>{b.innerHTML='<svg viewBox="0 0 32 24" style="transform:rotate('+180*k+'deg)"><path d="M31 12H2M13 1L2 12L13 23" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>';b.onclick=()=>show(i+2*k-1)})}
+for(let el of all('.arrows')){el.innerHTML='<button aria-label="Previous coat"></button><output></output><button aria-label="Next coat"></button>';[...el.querySelectorAll('button')].forEach((b,k)=>{b.innerHTML='<svg viewBox="0 0 32 24" style="transform:rotate('+180*k+'deg)"><path d="M31 12H2M13 1L2 12L13 23" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>';b.onclick=()=>moveBy(2*k-1)})}
 for(let y of [2,4,6,8]){let b=document.createElement('button');b.textContent=y+'Y';b.onclick=()=>{size=y;select()};$('.sizes').append(b)}
 function select(){all('.sizes button').forEach(b=>{let yes=parseInt(b.textContent)===size;b.classList.toggle('pick',yes);b.setAttribute('aria-pressed',yes)});clearTimeout(timer);$('#add').classList.remove('done');$('#add').textContent='ADD TO BAG'}
 function turn(){
  if(!main.classList.contains('detail'))return;
- big.innerHTML='<canvas></canvas><span id=tag>$'+coats[i][2]+'</span><small>↔ DRAG TO ROTATE · 360°</small>';
+ big.innerHTML='<canvas></canvas><span id=tag>$'+coats[i][2]+'</span><small>360° · DRAG TO TURN · PINCH OR SCROLL TO ZOOM</small>';
  active=makeModel(big.querySelector('canvas'),i,reduced?0:-.52);active.set(0)
 }
-big.onpointerdown=e=>{
- if(!active)return;
- big.setPointerCapture(e.pointerId);blockClick=false;
- drag={x:e.clientX,a:active.angle,prev:e.clientX,time:e.timeStamp,speed:0}
-}
-big.onpointermove=e=>{
- if(!drag)return;
- let dx=e.clientX-drag.x,scale=TAU/big.clientWidth;
- if(abs(dx)>4)blockClick=true;
- drag.speed=(e.clientX-drag.prev)*scale/max(8,e.timeStamp-drag.time);
- drag.time=e.timeStamp;drag.prev=e.clientX;
- active.set(drag.a+dx*scale)
-}
-big.onpointerup=e=>{
- if(drag&&blockClick&&e.timeStamp-drag.time<90)active.set(active.angle+max(-1.2,min(1.2,drag.speed*90)))
- drag=null
-}
-big.onpointercancel=()=>drag=null;
-big.onclick=e=>{if(!blockClick||e.detail===0)active.set(active.angle+PI);blockClick=false}
 let resizeTimer;window.onresize=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{models.forEach(m=>m.refresh());active?.refresh()},130)}
-function show(n){i=(n+6)%6;let [name,color,cost]=coats[i];models.forEach((m,j)=>m.set(i===j?0:-1.46));all('.item').forEach((b,j)=>b.classList.toggle('on',j===i));rack.style.setProperty('--offset',-(16.667+i*13.333)+'%');$('h1').textContent=$('article h2').textContent=name+' Coat';$('#price').textContent='$'+cost;$('article p').textContent=color;all('output').forEach(o=>o.textContent=pad(i+1)+' / 06');turn();select()}
-function openCoat(){main.classList.add('detail');rack.inert=true;$('#home').textContent='BACK TO RAIL';show(i)}
-function back(){main.classList.remove('detail');rack.inert=false;$('#home').textContent='COLLECTION 04'}
+function show(n){if(n!==i)rustle(true);zoom=1;i=(n+6)%6;let [name,color,cost]=coats[i];models.forEach((m,j)=>m.set(i===j?0:-1.46));all('.item').forEach((b,j)=>b.classList.toggle('on',j===i));railPosition();$('h1').textContent=$('article h2').textContent=name+' Coat';$('#price').textContent='$'+cost;$('article p').textContent=color;all('output').forEach(o=>o.textContent=pad(i+1)+' / 06');turn();select()}
+function openCoat(){rustle();main.classList.add('detail');rack.inert=true;$('#home').textContent='BACK TO RAIL';show(i);fly()}
+function back(){redraw();models.forEach(m=>m.refresh());main.classList.remove('detail');rack.inert=false;$('#home').textContent='COLLECTION 04'}
 $('#home').onclick=$('#logo').onclick=back;$('#view').onclick=openCoat
 function save(){try{localStorage.drizzle=JSON.stringify(cart)}catch{}$('#bag span').textContent=pad(cart.reduce((a,b)=>a+b.q,0));$('#bag').classList.toggle('filled',!!cart.length)}
-$('#add').onclick=()=>{let it=cart.find(x=>x.n===i&&x.y===size);if(it)it.q++;else cart.push({n:i,y:size,q:1});save();$('#add').textContent='IN THE BAG';$('#add').classList.add('done');clearTimeout(timer);timer=setTimeout(select,1300)}
+$('#add').onclick=()=>{rustle(true);let it=cart.find(x=>x.n===i&&x.y===size);if(it)it.q++;else cart.push({n:i,y:size,q:1});save();$('#add').textContent='IN THE BAG';$('#add').classList.add('done');clearTimeout(timer);timer=setTimeout(select,1300)}
 function bag(){lines.innerHTML='';let total=0;cart.forEach(({n,y,q},j)=>{let row=document.createElement('div');row.className='row';total+=coats[n][2]*q;row.innerHTML='<canvas></canvas><div><b>'+coats[n][0]+' Coat</b><small>'+y+'Y · $'+coats[n][2]*q+'</small></div><button class=qty aria-label="Decrease quantity">−</button>'+q+'<button class=qty aria-label="Increase quantity">+</button>';row.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{cart[j].q+=2*k-1;if(!cart[j].q)cart.splice(j,1);save();bag()});lines.append(row);makeModel(row.querySelector("canvas"),n,0)});lines.insertAdjacentHTML('beforeend',total?'<div class=row><b>Total</b><b>$'+total+'</b></div><button class=action id=checkout>DEMO CHECKOUT</button>':'<p>Your bag is empty.</p><button class=action onclick="modal.close();back()">BACK TO RAIL</button>');if(total)$('#checkout').onclick=()=>{lines.innerHTML='<h3>Demo complete</h3><p>No payment was taken or order placed.</p><button class=action onclick="modal.close();back()">BACK TO RAIL</button>';cart=[];save()};if(!modal.open)modal.showModal()}
-$('#bag').onclick=bag;document.onkeydown=e=>{if(modal.open)return;if(e.key==='Escape')back();if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)}
-let start;main.ontouchstart=e=>start=big.contains(e.target)?null:e.touches[0].clientX;main.addEventListener('touchend',e=>{if(start===null)return;let d=start-e.changedTouches[0].clientX;if(Math.abs(d)>40){e.preventDefault();show(i+Math.sign(d))}},{passive:false});show(2);save()
-</script></html>
+$('#bag').onclick=bag;document.onkeydown=e=>{if(modal.open)return;if(e.key==='Escape')back();if(e.key==='ArrowLeft')moveBy(-1);if(e.key==='ArrowRight')moveBy(1)}
+</script><script src="controls.js"></script><script>show(2);save()</script></html>

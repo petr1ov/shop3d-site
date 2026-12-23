@@ -76,6 +76,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function makeModel(canvas,n,angle){
  const ctx=canvas.getContext('2d'),rows=14;
  const layers=Array.from({length:rows},()=>({a:angle,v:0,x:0,dx:0}));
+ states.set(canvas,layers);
  let frame=0,last=0,goal=angle,held=false,data,depth,rendered=false;
  const pos=new Float32Array(pts.length*6)
  function render(moving){
@@ -136,6 +137,7 @@ function makeModel(canvas,n,angle){
  }
  }
  ctx.putImageData(data,0,0)
+ canvas.mask=data;
  }
  function tick(now){
  frame=0;if(!canvas.isConnected||!canvas.clientHeight)return;
@@ -152,7 +154,7 @@ function makeModel(canvas,n,angle){
  }
  let moving=!reduced&&layers.some(l=>abs(l.a-goal)+abs(l.v)*.05+abs(l.x)+abs(l.dx)*.05>.001)
  if(!moving)for(let l of layers){l.a=goal;l.v=l.x=l.dx=0}
- render(moving);rendered=true;if(moving)frame=requestAnimationFrame(tick)
+ if(!gpu||canvas.closest("dialog"))render(moving);redraw();rendered=true;if(moving)frame=requestAnimationFrame(tick)
  }
  function set(a,force=false){if(a===goal&&rendered&&!force)return;goal=a;if(!frame)frame=requestAnimationFrame(tick)}
  set(angle)
