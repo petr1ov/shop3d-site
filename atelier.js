@@ -9,7 +9,7 @@ void main(){
  float y=-P.y;
  float h=clamp((y-.15)*16.+max(0.,abs(P.x)-.23)*16.,0.,12.999);
  int j=int(h);
- float r=mix(twist[j],twist[j+1],fract(h));
+ float r=part==1.?twist[0]:mix(twist[j],twist[j+1],fract(h));
  mat2 rot=mat2(cos(r),-sin(r),sin(r),cos(r));
  vec3 pt=P,n=normal;
  pt.xz=rot*pt.xz;n.xz=rot*n.xz;
@@ -186,7 +186,7 @@ async function initStudio(){
    state.fold.value=detail?fx.fold:0;
    state.flutter.value=reduced||fit?0:fx.near[n]+fx.wind*(.026+.014*sin(now*.008+n))+(rain?.014*sin(now*.003+n*.9):0);
    layers.forEach((l,j)=>{state.twist.value[j]=fit?layers[0].a:l.a;state.shift.value[j]=fit?0:l.x});
-   state.lean.value=detail?0:parseFloat(el.parentNode.style.getPropertyValue('--lean'))||0;
+   state.lean.value=detail?0:(parseFloat(el.parentNode.style.getPropertyValue('--lean'))||0)-.086*Math.tanh(layers[1].v*.125);
    state.flick.value=fit?0:Math.tanh(layers[5].v*.11);
   });
   renderer.render(scene,camera);

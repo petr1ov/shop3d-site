@@ -79,3 +79,10 @@ body.night .choose:hover{color:inherit}
 }
 @media(max-width:375px){.tools{gap:4px}.round,#weather,#sound,.detail #weather{width:31px;height:31px}#bag{font-size:10px}#home{font-size:10px;max-width:39px}footer h1{font-size:20px}}
 @media(max-height:635px) and (min-width:701px){article{top:48%;font-size:16px}article h2{font-size:28px}article .arrows button{width:44px}.sizes button{height:46px}#modes{margin-bottom:10px}article .action{margin:.6em 0}}
+.idle footer .love{display:none}
+.idle #mini output{font-variant-numeric:tabular-nums}
+@media(max-width:700px){
+ .idle #rack{transform:translateX(-41.66667%)}
+ .idle #rack .item{width:16.66667%}
+ .idle footer h1{font-size:clamp(17px,5.3vw,29px)}
+}

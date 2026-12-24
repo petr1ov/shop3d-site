@@ -45,17 +45,30 @@ canvas{height:100%;width:auto;aspect-ratio:1;position:absolute;top:0;left:50%;tr
 <script src="studio.js"></script><script src="atelier.js"></script><script src="drape.js"></script><script>
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],rack=$('#rack'),main=$('main'),big=$('#big'),lines=$('#lines'),modal=$('dialog')
 const coats=[['Cherry','Cherry red',60],['Cloud','Sky blue',62],['Duck','Sunshine yellow',64],['Pond','Frog print',68],['Candy','Coral stripe',66],['Mist','Smoky clear',60]]
+const profile=-Math.PI/2;
+let chosen=false,hoverTimer,hoverX,hoverY;
 let i=2,size=6,cart=[],timer
 try{cart=JSON.parse(localStorage.drizzle||localStorage.getItem('mizzle')||'[]')}catch{}
 const pad=n=>String(n).padStart(2,'0')
 $('header div').innerHTML='<span>DRIZZLE  /  SPRING RAIN  ●  MADE TO SPLASH</span>'.repeat(12)
 let models=[],active,blockClick=false
 coats.forEach(([name],n)=>{
- let b=document.createElement('button');b.className='item'+(n===2?' on':'');b.ariaLabel=name+' Coat';
+ let b=document.createElement('button');b.className='item';b.ariaLabel=name+' Coat';
  let canvas=document.createElement('canvas');b.append(canvas);rack.append(b);
- models.push(makeModel(canvas,n,n===2?0:-1.46));
- b.onpointerenter=e=>{if(!pull&&!suppress&&e.pointerType==='mouse'&&innerWidth>700&&n!==i)show(n)};
- b.onclick=()=>{if(i===n)openCoat();else show(n)}
+ models.push(makeModel(canvas,n,profile));
+ // Only an actual pointer move should select a coat. Layout changes also fire pointerenter.
+ b.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||innerWidth<=700||pull||suppress||e.buttons||detail())return;
+  if(e.clientX===hoverX&&e.clientY===hoverY)return;
+  hoverX=e.clientX;hoverY=e.clientY;
+  if(chosen&&n===i||hoverTimer)return;
+  hoverTimer=setTimeout(()=>{
+   hoverTimer=null;
+   if(!pull&&!suppress&&!detail()&&b.matches(':hover'))show(n)
+  },55)
+ });
+ b.onpointerleave=cancelHover;
+ b.onclick=()=>{cancelHover();if(chosen&&i===n)openCoat();else show(n)}
 })
 for(let el of all('.arrows')){el.innerHTML='<button aria-label="Previous coat"></button><output></output><button aria-label="Next coat"></button>';[...el.querySelectorAll('button')].forEach((b,k)=>{b.innerHTML='<svg viewBox="0 0 32 24" style="transform:rotate('+180*k+'deg)"><path d="M31 12H2M13 1L2 12L13 23" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>';b.onclick=()=>moveBy(2*k-1)})}
 for(let y of [2,4,6,8]){let b=document.createElement('button');b.textContent=y+'Y';b.onclick=()=>{size=y;select()};$('.sizes').append(b)}
@@ -66,11 +79,25 @@ function turn(){
  active=makeModel(big.querySelector('canvas'),i,reduced?0:-.52);active.set(0)
 }
 let resizeTimer;window.onresize=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{models.forEach(m=>m.refresh());active?.refresh()},130)}
-function show(n){resetMode();if(n!==i)rustle(true);zoom=1;i=(n+6)%6;let [name,color,cost]=coats[i];models.forEach((m,j)=>m.set(i===j?0:-1.46));all('.item').forEach((b,j)=>b.classList.toggle('on',j===i));railPosition();$('h1').textContent=$('article h2').textContent=name+' Coat';$('#price').textContent='$'+cost;$('article p').textContent=color;all('output').forEach(o=>o.textContent=pad(i+1)+' / 06');turn();select();localize()}
+function cancelHover(){clearTimeout(hoverTimer);hoverTimer=null}
+function poseRail(){
+ main.classList.toggle('idle',!chosen);
+ models.forEach((model,j)=>{
+  const selected=chosen&&j===i,b=rack.children[j];
+  b.classList.toggle('on',selected);
+  b.setAttribute('aria-pressed',selected);
+  model.set(selected?0:profile)
+ });
+ railPosition()
+}
+function clearRail(){
+ cancelHover();chosen=false;i=2;poseRail();localize()
+}
+function show(n){cancelHover();resetMode();if(!chosen||n!==i)rustle(true);zoom=1;i=(n+6)%6;let [name,color,cost]=coats[i];chosen=true;poseRail();$('h1').textContent=$('article h2').textContent=name+' Coat';$('#price').textContent='$'+cost;$('article p').textContent=color;all('output').forEach(o=>o.textContent=pad(i+1)+' / 06');turn();select();localize()}
 function openCoat(){rustle();main.classList.add('detail');rack.inert=true;$('#home').textContent='BACK TO RAIL';show(i);fly()}
-function back(){resetMode();redraw();models.forEach(m=>m.refresh());main.classList.remove('detail');rack.inert=false;$('#home').textContent='COLLECTION 04';localize()}
-$('#home').onclick=$('#logo').onclick=back;$('#view').onclick=openCoat
+function back(){if(!detail()){clearRail();return}resetMode();redraw();models.forEach(m=>m.refresh());main.classList.remove('detail');rack.inert=false;$('#home').textContent='COLLECTION 04';localize()}
+$('#home').onclick=$('#logo').onclick=back;$('#view').onclick=()=>chosen?openCoat():show(i)
 function save(){try{localStorage.drizzle=JSON.stringify(cart)}catch{}$('#bag span').textContent=pad(cart.reduce((a,b)=>a+b.q,0));$('#bag').classList.toggle('filled',!!cart.length)}
 $('#add').onclick=()=>{rustle(true);pack();let it=cart.find(x=>x.n===i&&x.y===size);if(it)it.q++;else cart.push({n:i,y:size,q:1});save();$('#add').textContent=t('IN THE BAG','В КОРЗИНЕ');$('#add').classList.add('done');clearTimeout(timer);timer=setTimeout(select,1300)}
 document.onkeydown=e=>{if(modal.open)return;if(e.key==='Escape')back();if(e.key==='ArrowLeft')moveBy(-1);if(e.key==='ArrowRight')moveBy(1)}
-</script><script src="controls.js"></script><script src="boutique.js"></script><script>show(2);save()</script></html>
+</script><script src="controls.js"></script><script src="boutique.js"></script><script>clearRail();save()</script></html>

@@ -77,7 +77,7 @@ function railPosition(){
  redraw()
 }
 function moveBy(step){
- const buttons=byOrder();show(indexOfButton(buttons[(buttons.indexOf(rack.children[i])+step+6)%6]))
+ const buttons=byOrder();if(!chosen&&innerWidth>700){show(indexOfButton(buttons[step>0?0:5]));return}show(indexOfButton(buttons[(buttons.indexOf(rack.children[i])+step+6)%6]))
 }
 all('.item').forEach((b,n)=>{
  b.style.order=n;

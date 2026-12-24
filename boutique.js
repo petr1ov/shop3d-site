@@ -32,6 +32,12 @@ function localize(){
  all('header span').forEach(el=>el.textContent=t('DRIZZLE  /  SPRING RAIN  ●  MADE TO SPLASH','DRIZZLE  /  ВЕСЕННИЙ ДОЖДЬ  ●  ПО ЛУЖАМ'));
  all('#modes button').forEach((el,n)=>{el.textContent=[t('Coat','Плащ'),t('Try on','Примерка'),t('Macro','Макро')][n];el.setAttribute('aria-pressed',el.dataset.mode===fx.mode)});
  if($('#big small'))$('#big small').textContent=fx.mode==='rail'?t('360° · DRAG TO TURN OR PULL A SLEEVE','360° · ВРАЩАЙТЕ ИЛИ ТЯНИТЕ ЗА РУКАВ'):t('360° · DRAG TO TURN','360° · ПОВЕРНИТЕ ПЛАЩ');
+ if(!chosen){
+  $('h1').textContent=t('Spring Rain','Весенний дождь');
+  $('#price').textContent=t('6 raincoats','6 дождевиков');
+  $('#view').firstChild.nodeValue=t('CHOOSE A COAT ','ВЫБРАТЬ ');
+  $('#mini output').textContent='— / 06'
+ }
  hearts()
 }
 $('#lang').onclick=()=>{ru=!ru;try{localStorage.drizzleLang=ru?'ru':'en'}catch{}localize();select()};
@@ -138,7 +144,7 @@ big.addEventListener('pointermove',e=>{
 for(let event of ['pointerup','pointercancel'])big.addEventListener(event,e=>{if(pulledSleeve?.id===e.pointerId){release();e.stopImmediatePropagation()}},true)
 // Lower sleeves stretch independently. Pulling the shoulder still slides the hanger.
 rack.addEventListener('pointerdown',e=>{
- if(!gpu||innerWidth<=700||e.button||pulledSleeve)return;
+ if(!chosen||!gpu||innerWidth<=700||e.button||pulledSleeve)return;
  const b=rack.children[i],r=b.querySelector('canvas').getBoundingClientRect();
  const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height;
  if(!b.contains(e.target)||abs(x)<.214||abs(x)>.4||y<.42||y>.765)return;

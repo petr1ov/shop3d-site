@@ -75,6 +75,7 @@ for(let t of [0,1])surface(76,9,(u,v)=>{let p=hood(u,t);return [p[0]+.004*sin(TA
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function makeModel(canvas,n,angle){
  const ctx=canvas.getContext('2d'),rows=14;
+ const onRail=!!canvas.closest("#rack");
  const layers=Array.from({length:rows},()=>({a:angle,v:0,x:0,dx:0}));
  states.set(canvas,layers);
  let frame=0,last=0,goal=angle,held=false,data,depth,rendered=false;
@@ -141,13 +142,14 @@ function makeModel(canvas,n,angle){
  }
  function tick(now){
  frame=0;if(!canvas.isConnected||!canvas.clientHeight)return;
- let dt=min(.05,(now-last)/1000||.016);last=now;
+ let dt=last?min(.075,(now-last)/1000):.016;last=now;
  let steps=Math.ceil(dt*180),d=dt/steps;
  for(let step=0;step<steps;step++){
  for(let j=0;j<rows;j++){
  let l=layers[j],prev=layers[j-1]||l,next=layers[j+1]||l;
- let K=j?380:1400;
- l.v+=d*(K*(goal-l.a)+1450*(prev.a+next.a-2*l.a)-(j?28:67)*l.v);
+ // Rigid hanger leads, lower fabric follows with a damped overshoot.
+ let K=onRail?(j?136:310):(j?380:1400);
+ l.v+=d*(K*(goal-l.a)+1450*(prev.a+next.a-2*l.a)-(onRail?(j?17:25):(j?28:67))*l.v);
  l.dx+=d*(140*(0-l.x)+710*(prev.x+next.x-2*l.x)-13*l.dx-.72*l.v*j/rows)
  }
  for(let l of layers){l.a+=d*l.v;l.x=max(-.065,min(.065,l.x+d*l.dx))}
@@ -156,7 +158,7 @@ function makeModel(canvas,n,angle){
  if(!moving)for(let l of layers){l.a=goal;l.v=l.x=l.dx=0}
  if(!gpu||canvas.closest("dialog"))render(moving);redraw();rendered=true;if(moving)frame=requestAnimationFrame(tick)
  }
- function set(a,force=false){if(a===goal&&rendered&&!force)return;goal=a;if(!frame)frame=requestAnimationFrame(tick)}
+ function set(a,force=false){if(a===goal&&rendered&&!force)return;goal=a;if(!frame){last=0;frame=requestAnimationFrame(tick)}}
  set(angle)
  return {set,get angle(){return goal},refresh(){set(goal,true)}}
 }
