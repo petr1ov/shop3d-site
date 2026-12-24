@@ -2,7 +2,6 @@
 import bpy, bmesh, json, subprocess, pathlib
 base=pathlib.Path(__file__).resolve().parent
 src=(base/'drape.js').read_text().split('// A mass-spring')[0]
-src=src.replace('surface(44,43,sleeve)','surface(44,43,sleeve,8)')
 points,indices=json.loads(subprocess.check_output(['node','-e',src+';console.log(JSON.stringify([pts,faces]))']))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 verts=[(x,-z,-y) for x,y,z,*_ in points]

@@ -22,9 +22,9 @@ function pipe(f,r,m,N=28){
   return [x-r*sin(a)*sin(TAU*u),y+r*cos(a)*sin(TAU*u),z+r*cos(TAU*u)]
  },m)
 }
-pipe(t=>[-.007+.028*cos(PI*(1.02+1.48*t)),.038+.029*sin(PI*(1.02+1.48*t)),0],.0038,1)
-pipe(t=>[-.007*(1-t),.067+.055*t,0],.0038,1)
-for(let s of [-1,1])pipe(t=>[s*.139*t,.115+.093*t**1.35,0],.016,1)
+pipe(t=>[-.007+.028*cos(PI*(1.02+1.48*t)),.038+.029*sin(PI*(1.02+1.48*t)),0],.00245,1)
+pipe(t=>[-.007*(1-t),.067+.055*t,0],.00245,1)
+for(let s of [-1,1])pipe(t=>[s*.139*t,.115+.093*t**1.35,0],.013,1)
 function body(a,v){
  const shoulder=.58+.42*(1-exp(-v*36)),w=(.172+.099*v)*shoulder;
  const fold=(.006*sin(a*9+v*3)+.004*sin(a*15-v*4)+.002*sin(a*27+7*v))*(.5+v)+.0025*sin(v*37+5*sin(4*a)+a*6);
@@ -51,7 +51,7 @@ for(let s of [-1,1]){
   let r=shape+.003*sin(6*a+t*5)+.0014*sin(13*a+t*9)+.002*sin(28*t+3*sin(a*3))+.004*sin(16*a)*t**4;
   return [s*(.151+.174*t+.018*sin(PI*t))+r*sin(a),.197+.555*t-.32*s*r*sin(a),.018+.022*t+r*cos(a)]
  }
- surface(44,43,sleeve)
+ surface(44,43,sleeve,8)
  surface(44,6,(u,v)=>{let p=sleeve(u,.935+.067*v);p[0]+=.003*sin(TAU*u);p[2]+=.003*cos(TAU*u);return p},2)
  surface(44,3,(u,v)=>{let p=sleeve(u,1.002);return [s*.325+(p[0]-s*.325)*(1-v),.753+(p[1]-.753)*(1-v),.04+(p[2]-.04)*(1-v)]},3)
 }
@@ -62,19 +62,24 @@ for(let v of [.15,.31,.47,.63,.8]){
 // Hood, folded rim, lining
 surface(60,30,(u,v)=>{
  let a=u*TAU,b=PI*v,r=sin(b)*(.99+.05*cos(6*a+4*v)+.025*cos(11*a-3*v));
- return [.165*r*sin(a),.218-.14*cos(b)+.009*sin(4*a)*r,-.094+.102*r*cos(a)]
+ return [.144*r*sin(a),.211-.106*cos(b)+.012*sin(4*a+.6)*r,-.085+.081*r*cos(a)]
 },2)
 function hood(u,v){
- let a=TAU*u,t=cos(a),r=.113+.065*v+.009*sin(PI*v)+.005*sin(8*a+v*4);
- return [r*sin(a),.134+.086*v+.055*t+.023*max(0,t)**8+.009*sin(3*a),-.026+(.149+.032*v)*t]
+ let a=TAU*u,t=cos(a),r=.108+.048*v+.007*sin(PI*v)+.004*sin(8*a+v*4);
+ return [r*sin(a),.143+.059*v+.039*t+.018*max(0,t)**8+.006*sin(3*a+.4),-.013+(.136+.02*v)*t]
 }
 surface(76,13,hood,4)
 surface(76,10,(u,v)=>{let p=hood(u,.03);let a=TAU*u;return [p[0]*(1-.6*v),p[1]+v*.105,p[2]*(1-.65*v)]},7)
 for(let t of [0,1])surface(76,9,(u,v)=>{let p=hood(u,t);return [p[0]+.004*sin(TAU*u)*cos(TAU*v),p[1]+.004*sin(TAU*v),p[2]+.004*cos(TAU*u)*cos(TAU*v)]},2)
 // A mass-spring chain transmits angular motion and lateral displacement down the cloth.
+const patterns=[];
+function pattern(n){
+ return patterns[n]??=pts.map(p=>[...cutPoint(n,...p.slice(0,3),p[6]),...p.slice(3)])
+}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function makeModel(canvas,n,angle){
  const ctx=canvas.getContext('2d'),rows=14;
+ const pts=pattern(n);
  const onRail=!!canvas.closest("#rack");
  const layers=Array.from({length:rows},()=>({a:angle,v:0,x:0,dx:0}));
  states.set(canvas,layers);
@@ -133,7 +138,7 @@ function makeModel(canvas,n,angle){
  }
  }
  }
- pixels[o+3]=255
+ pixels[o+3]=n===5&&pts[faces[t]][6]!==1?176:255
  }
  }
  }
@@ -148,15 +153,15 @@ function makeModel(canvas,n,angle){
  for(let j=0;j<rows;j++){
  let l=layers[j],prev=layers[j-1]||l,next=layers[j+1]||l;
  // Rigid hanger leads, lower fabric follows with a damped overshoot.
- let K=onRail?(j?136:310):(j?380:1400);
- l.v+=d*(K*(goal-l.a)+1450*(prev.a+next.a-2*l.a)-(onRail?(j?17:25):(j?28:67))*l.v);
- l.dx+=d*(140*(0-l.x)+710*(prev.x+next.x-2*l.x)-13*l.dx-.72*l.v*j/rows)
+ let K=(onRail?(j?136:310):(j?380:1400))*(j?cuts[n][6]:1);
+ l.v+=d*(K*(goal-l.a)+1450*(prev.a+next.a-2*l.a)-(onRail?(j?17:25):(j?28:67))*l.v*(j?cuts[n][7]:1));
+ l.dx+=d*(140*(0-l.x)+710*(prev.x+next.x-2*l.x)-13*l.dx-(.53+.42*j/rows)*l.v*j/rows)
  }
  for(let l of layers){l.a+=d*l.v;l.x=max(-.065,min(.065,l.x+d*l.dx))}
  }
  let moving=!reduced&&layers.some(l=>abs(l.a-goal)+abs(l.v)*.05+abs(l.x)+abs(l.dx)*.05>.001)
  if(!moving)for(let l of layers){l.a=goal;l.v=l.x=l.dx=0}
- if(!gpu||canvas.closest("dialog"))render(moving);redraw();rendered=true;if(moving)frame=requestAnimationFrame(tick)
+ if(!gpu||canvas.closest("dialog")||canvas.closest("#backrail"))render(moving);redraw();rendered=true;if(moving)frame=requestAnimationFrame(tick)
  }
  function set(a,force=false){if(a===goal&&rendered&&!force)return;goal=a;if(!frame){last=0;frame=requestAnimationFrame(tick)}}
  set(angle)

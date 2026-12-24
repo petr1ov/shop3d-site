@@ -35,14 +35,14 @@ canvas{height:100%;width:auto;aspect-ratio:1;position:absolute;top:0;left:50%;tr
 #big small{position:absolute;top:98%;width:100%;text-align:center;left:0;font:700 13px Arial;letter-spacing:.09em}
 #logo{letter-spacing:-.05em}
 @media(max-width:700px){#big small{top:99%;font-size:11px}#tag{left:87%}#logo{font-size:18px}#rack{height:min(81vw,48%)}}
-</style><link rel=stylesheet href="atmosphere.css"><link rel=stylesheet href="season.css">
+</style><link rel=stylesheet href="atmosphere.css"><link rel=stylesheet href="season.css"><link rel="stylesheet" href="rail.css">
 <div id=intro><b>DRIZZLE</b></div><header><div></div></header>
 <main><canvas id=storm aria-hidden=true></canvas><nav><div class=tools><button id=home>COLLECTION 04</button><button class=round id=night aria-pressed=false><svg viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3 9 9 0 1 0 21 14Z"/></svg></button><button id=weather aria-pressed=false aria-label="Rain mode" title="Rain mode"><svg viewBox="0 0 24 24"><path d="M6 15a5 5 0 0 1 0-10 6 6 0 0 1 11 2 4 4 0 1 1 1 8M9 14l-2 5m6-5-3 8m7-8-2 5"/></svg><span>RAIN MODE</span></button></div><button id=logo>DRIZZLE</button><div class=tools><button class=round id=lang>RU</button><button id=sound aria-pressed=false aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class=off d="M16 10l5 5m0-5-5 5"/><path class=on d="M16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button><button id=saved class=round><svg viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 7 0 12 7 17 0 26 5 21 12Z"/></svg></button><button class=pill id=bag>BAG <span>00</span></button></div></nav>
-<section id=rack></section>
+<div id=backrail aria-hidden="true"></div><section id=rack></section>
 <footer><div aria-live=polite><h1></h1><button class="love round"><svg viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 7 0 12 7 17 0 26 5 21 12Z"/></svg></button><span id=price></span></div><button class=pill id=view>VIEW THE COAT <svg viewBox="0 0 30 20"><path d="M0 10H28L19 1M28 10L19 19"/></svg></button><div class=arrows id=mini></div></footer>
 <section id=product><button id=big aria-label="Drag to rotate 360 degrees or tap to turn coat"></button><article><h2></h2><button class="love round"><svg viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 7 0 12 7 17 0 26 5 21 12Z"/></svg></button><p></p><div id=modes><button data-mode=rail></button><button data-mode=fit></button><button data-mode=macro></button></div><div class=sizes></div><button id=add class=action>ADD TO BAG</button><div class=arrows></div></article></section></main>
 <dialog><div class=row><h2>Shopping bag</h2><button class=qty aria-label="Close bag" onclick="this.closest('dialog').close()">×</button></div><section id=lines></section></dialog>
-<script src="studio.js"></script><script src="atelier.js"></script><script src="drape.js"></script><script>
+<script src="studio.js"></script><script src="tailoring.js"></script><script src="atelier.js"></script><script src="drape.js"></script><script>
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],rack=$('#rack'),main=$('main'),big=$('#big'),lines=$('#lines'),modal=$('dialog')
 const coats=[['Cherry','Cherry red',60],['Cloud','Sky blue',62],['Duck','Sunshine yellow',64],['Pond','Frog print',68],['Candy','Coral stripe',66],['Mist','Smoky clear',60]]
 const profile=-Math.PI/2;
@@ -76,6 +76,7 @@ function select(){all('.sizes button').forEach(b=>{let yes=parseInt(b.textConten
 function turn(){
  if(!main.classList.contains('detail'))return;
  big.innerHTML='<canvas></canvas><span id=tag>$'+coats[i][2]+'</span><small>360° · DRAG TO TURN · PINCH OR SCROLL TO ZOOM</small>';
+ dressScene();
  active=makeModel(big.querySelector('canvas'),i,reduced?0:-.52);active.set(0)
 }
 let resizeTimer;window.onresize=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{models.forEach(m=>m.refresh());active?.refresh()},130)}
@@ -100,4 +101,4 @@ $('#home').onclick=$('#logo').onclick=back;$('#view').onclick=()=>chosen?openCoa
 function save(){try{localStorage.drizzle=JSON.stringify(cart)}catch{}$('#bag span').textContent=pad(cart.reduce((a,b)=>a+b.q,0));$('#bag').classList.toggle('filled',!!cart.length)}
 $('#add').onclick=()=>{rustle(true);pack();let it=cart.find(x=>x.n===i&&x.y===size);if(it)it.q++;else cart.push({n:i,y:size,q:1});save();$('#add').textContent=t('IN THE BAG','В КОРЗИНЕ');$('#add').classList.add('done');clearTimeout(timer);timer=setTimeout(select,1300)}
 document.onkeydown=e=>{if(modal.open)return;if(e.key==='Escape')back();if(e.key==='ArrowLeft')moveBy(-1);if(e.key==='ArrowRight')moveBy(1)}
-</script><script src="controls.js"></script><script src="boutique.js"></script><script>clearRail();save()</script></html>
+</script><script src="controls.js"></script><script src="boutique.js"></script><script src="rail.js"></script><script>clearRail();save()</script></html>

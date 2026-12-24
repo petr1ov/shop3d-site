@@ -1,0 +1,53 @@
+/* Keep the same depth cues in the WebGL and software views. */
+#backrail{display:none;position:absolute;top:22%;left:7%;width:47%;height:min(29vh,17vw);border-top:4px double;opacity:.22;justify-content:space-around;pointer-events:none}
+.detail #backrail{display:flex;animation:rear .55s ease both}
+#backrail>div{width:16%;position:relative}
+#backrail:before,#backrail:after{content:"";position:absolute;width:5px;height:20px;top:-12px;background:currentColor}
+#backrail:before{left:0}#backrail:after{right:0}
+#backrail canvas{top:-1px}
+.detail #rack{opacity:0}
+@keyframes rear{from{opacity:0;translate:0 10px}to{opacity:.22;translate:0 0}}
+#big #tag{transform:rotate(calc(190deg + var(--turn,0rad)));transform-origin:50% 163%;box-shadow:0 3px 5px #37130b21}
+#tag:after{background:var(--ink);width:1.5px}
+#settings{position:relative}
+summary{list-style:none;cursor:pointer;width:42px;height:42px;display:grid;place-items:center;border-radius:50%}
+summary::-webkit-details-marker{display:none}
+summary:hover,#settings[open] summary{background:var(--sun);color:#321310}
+#settings summary svg{height:58%}
+.tray{position:absolute;top:calc(100% + 12px);left:0;width:204px;background:var(--bg);padding:8px;border:1px solid;border-radius:16px;box-shadow:0 15px 32px #27100e1c;display:grid;gap:4px}
+#settings .tray button{width:100%;border:0;height:43px;display:flex;justify-content:flex-start;gap:14px;align-items:center;font-size:15px;border-radius:9px;padding:0 14px;aspect-ratio:auto}
+.tray button:after{content:attr(data-label)}
+.tray #weather span{display:none}
+.tray button svg{height:22px;width:22px}
+.tray #lang{border-top:1px solid}
+#saved{border:none}
+#bag{background:transparent}
+#bag.filled,#bag:hover{background:var(--sun)}
+#view{background:transparent}
+#view:hover{background:var(--sun);color:#321310}
+body.night #view{color:var(--ink)}
+body.night #view:hover{color:#321310}
+#mini{gap:.7em}
+#mini button{width:clamp(36px,3vw,54px);border:none}
+#mini output{font-size:15px}
+@media(max-width:700px){
+ nav{height:88px;align-items:center;padding-bottom:0}
+ #logo{top:50%;transform:translate(-50%,-50%) skewX(-6deg)}
+ #saved{width:32px;height:32px}#saved svg{width:68%}
+ #bag{padding:.75em 1em}
+ #rack{top:19%}
+ #backrail{top:155px;left:5%;width:90%;height:min(34vw,137px)}
+ #big #tag{left:88%;font-size:16px}
+ .tools{gap:3px}
+ #settings summary{width:34px;height:38px}
+ #bag{font-size:0;gap:4px;display:flex;align-items:center;justify-content:center;padding:0 9px;height:34px}
+ #bag:before{content:"";display:block;width:18px;height:18px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 7h16l1 14H3L4 7zM8 10V6a4 4 0 0 1 8 0v4' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+ #bag span{font-size:12px}
+ #mini button{width:44px}
+ #big{top:88px;height:min(42%,88vw)}
+ article{top:calc(108px + min(42%,88vw))}
+}
+@media(max-width:365px){#bag{padding:0 5px}#saved{width:27px}#logo{font-size:14px}}
+/* The transformed button creates a stacking context for the hanging tag. */
+#big{z-index:3}
+#big #tag{top:40%;translate:0 -117%}
