@@ -1,9 +1,15 @@
-let ru=navigator.language.startsWith('ru'),favorites=[];
-try{ru=(localStorage.drizzleLang|| (ru?'ru':'en'))==='ru';favorites=JSON.parse(localStorage.drizzleStars||'[]')}catch{}
+let ru=true,favorites=[];
+try{ru=localStorage.drizzleStoreLang!=='en';favorites=JSON.parse(localStorage.drizzleStars||'[]')}catch{}
 const t=(en,rus)=>ru?rus:en;
-const colors=['Вишнёвый','Небесно-голубой','Солнечно-жёлтый','Лягушки','Коралловая полоска','Дымчатый'];
+const colors=['Вишнёвый','Небесно-голубой','Солнечно-жёлтый','Принт с лягушками','В коралловую полоску','Дымчатый'];
 const age=y=>ru?y+(y<5?' года':' лет'):y+'Y';
-const itemName=n=>t(coats[n][0]+' Coat','Плащ '+coats[n][0]);
+const names=['Вишня','Облако','Утёнок','Пруд','Ириска','Туман'];
+const itemName=n=>t(coats[n][0]+' Coat','Плащ «'+names[n]+'»');
+function updateBag(){
+ const count=cart.reduce((a,b)=>a+b.q,0);
+ $('#bag span').textContent=pad(count);
+ $('#bag').ariaLabel=t('Shopping bag','Корзина')+' ('+count+')'
+}
 const detail=()=>main.classList.contains('detail');
 function labels(q,text){all(q).forEach(el=>{el.title=text;el.setAttribute('aria-label',text)})}
 function hearts(){
@@ -15,6 +21,9 @@ function hearts(){
 }
 function localize(){
  document.documentElement.lang=ru?'ru':'en';
+ document.title=t('DRIZZLE — Kids’ Raincoats','DRIZZLE — Детские дождевики');
+ updateBag();
+ if(chosen)$('#price').textContent=money(coats[i][2]);
  $('#lang').textContent=ru?'EN':'RU';labels('#lang',t('Русский','English'));
  $('#home').textContent=detail()?t('BACK TO RAIL','НАЗАД'):t('COLLECTION 04','КОЛЛЕКЦИЯ 04');
  $('#bag').firstChild.nodeValue=t('BAG ','КОРЗИНА ');
@@ -26,7 +35,7 @@ function localize(){
  labels('#big',t('Drag to rotate or pull a sleeve','Поверните плащ или потяните за рукав'));
  labels('dialog .row:first-child .qty',t('Close','Закрыть'));
  $('h1').textContent=$('article h2').textContent=itemName(i);
- $('article p').textContent=(ru?colors[i]:coats[i][1])+(fx.mode!=='rail'?' · $'+coats[i][2]:'');
+ $('article p').textContent=(ru?colors[i]:coats[i][1])+(fx.mode!=='rail'?' · '+money(coats[i][2]):'');
  all('.item').forEach((el,n)=>el.ariaLabel=itemName(n));
  all('.sizes button').forEach((el,n)=>el.textContent=age(2+n*2));
  all('header span').forEach(el=>el.textContent=t('DRIZZLE  /  SPRING RAIN  ●  MADE TO SPLASH','DRIZZLE  /  ВЕСЕННИЙ ДОЖДЬ  ●  ПО ЛУЖАМ'));
@@ -40,7 +49,7 @@ function localize(){
  }
  hearts()
 }
-$('#lang').onclick=()=>{ru=!ru;try{localStorage.drizzleLang=ru?'ru':'en'}catch{}localize();select()};
+$('#lang').onclick=()=>{ru=!ru;try{localStorage.drizzleStoreLang=ru?'ru':'en'}catch{}localize();select()};
 function toggleFav(n){
  favorites=favorites.includes(n)?favorites.filter(x=>x!==n):[...favorites,n];
  try{localStorage.drizzleStars=JSON.stringify(favorites)}catch{}
@@ -56,7 +65,7 @@ function drawer(stars){
   total+=coats[n][2]*q;
   row.innerHTML='<canvas></canvas><button class=choose></button>';
   let choice=row.querySelector('button');choice.textContent=itemName(n);
-  let meta=document.createElement('small');meta.textContent=(stars?'':age(y)+' · ')+'$'+coats[n][2]*q;choice.append(meta);
+  let meta=document.createElement('small');meta.textContent=(stars?'':age(y)+' · ')+money(coats[n][2]*q);choice.append(meta);
   choice.onclick=()=>{modal.close();if(!stars)size=y;show(n);openCoat()};
   function control(symbol,title,fn){let b=document.createElement('button');b.className='qty';b.textContent=symbol;b.ariaLabel=title;b.onclick=fn;row.append(b)}
   if(stars)control('×',t('Remove','Убрать'),()=>{toggleFav(n);drawer(true)});
@@ -70,8 +79,8 @@ function drawer(stars){
  const close=()=>action(t('BACK TO RAIL','К КОЛЛЕКЦИИ'),()=>{modal.close();back()});
  if(!rows.length){lines.textContent=stars?t('Tap a heart to save a coat.','Нажмите на сердечко, чтобы сохранить плащ.'):t('Your bag is empty.','Корзина пуста.');close()}
  else if(!stars){
-  lines.insertAdjacentHTML('beforeend','<div class=row><b>'+t('Total','Итого')+'</b><b>$'+total+'</b></div>');
-  action(t('DEMO CHECKOUT','ДЕМОЗАКАЗ'),()=>{lines.textContent=t('Demo complete. No payment was taken or order placed.','Демонстрация завершена. Заказ не отправлен, деньги не списаны.');cart=[];save();close()})
+  lines.insertAdjacentHTML('beforeend','<div class=row><b>'+t('Total','Итого')+'</b><b>'+money(total)+'</b></div>');
+  action(t('DEMO CHECKOUT','ОФОРМИТЬ ЗАКАЗ (ДЕМО)'),()=>{lines.textContent=t('Demo complete. No payment was taken or order placed.','Это пробный заказ. Мы не отправили его в магазин и не списали деньги.');cart=[];save();close()})
  }
  if(!modal.open)modal.showModal()
 }

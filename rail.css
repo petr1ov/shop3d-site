@@ -51,3 +51,10 @@ body.night #view:hover{color:#321310}
 /* The transformed button creates a stacking context for the hanging tag. */
 #big{z-index:3}
 #big #tag{top:40%;translate:0 -117%}
+#big #tag{white-space:nowrap;font:800 clamp(14px,1.45vw,26px) Arial,sans-serif;padding:.65em .5em 1.35em}
+#price,.choose small{white-space:nowrap}
+html[lang=ru] article h2,html[lang=ru] main:not(.idle) footer h1{font-size:clamp(21px,2.75vw,54px)}
+@media(max-width:700px){
+ html[lang=ru] article h2{font-size:clamp(21px,6vw,27px)}
+ html[lang=ru] main:not(.idle) footer h1{font-size:clamp(16px,4.75vw,24px)}
+}
