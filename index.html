@@ -55,7 +55,7 @@ const pad=n=>String(n).padStart(2,'0')
 $('header div').innerHTML='<span>DRIZZLE  /  ВЕСЕННИЙ ДОЖДЬ  ●  ПО ЛУЖАМ</span>'.repeat(12)
 let models=[],active,blockClick=false
 coats.forEach(([name],n)=>{
- let b=document.createElement('button');b.className='item';b.ariaLabel=name+' Coat';
+ let b=document.createElement('button');b.className='item';b.ariaLabel="Дождевик "+(n+1);
  let canvas=document.createElement('canvas');b.append(canvas);rack.append(b);
  models.push(makeModel(canvas,n,profile));
  // Only an actual pointer move should select a coat. Layout changes also fire pointerenter.
@@ -73,7 +73,7 @@ coats.forEach(([name],n)=>{
  b.onclick=()=>{cancelHover();if(chosen&&i===n)openCoat();else show(n)}
 })
 for(let el of all('.arrows')){el.innerHTML='<button aria-label="Предыдущий плащ"></button><output></output><button aria-label="Следующий плащ"></button>';[...el.querySelectorAll('button')].forEach((b,k)=>{b.innerHTML='<svg viewBox="0 0 32 24" style="transform:rotate('+180*k+'deg)"><path d="M31 12H2M13 1L2 12L13 23" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>';b.onclick=()=>moveBy(2*k-1)})}
-for(let y of [2,4,6,8]){let b=document.createElement('button');b.textContent=y+'Y';b.onclick=()=>{size=y;select()};$('.sizes').append(b)}
+for(let y of [2,4,6,8]){let b=document.createElement('button');b.textContent=y+(y<5?' года':' лет');b.onclick=()=>{size=y;select()};$('.sizes').append(b)}
 function select(){all('.sizes button').forEach(b=>{let yes=parseInt(b.textContent)===size;b.classList.toggle('pick',yes);b.setAttribute('aria-pressed',yes)});clearTimeout(timer);$('#add').classList.remove('done');$('#add').textContent=t('ADD TO BAG','В КОРЗИНУ')}
 function turn(){
  if(!main.classList.contains('detail'))return;
@@ -103,4 +103,4 @@ $('#home').onclick=$('#logo').onclick=back;$('#view').onclick=()=>chosen?openCoa
 function save(){try{localStorage.drizzle=JSON.stringify(cart)}catch{}updateBag();$('#bag').classList.toggle('filled',!!cart.length)}
 $('#add').onclick=()=>{rustle(true);pack();let it=cart.find(x=>x.n===i&&x.y===size);if(it)it.q++;else cart.push({n:i,y:size,q:1});save();$('#add').textContent=t('IN THE BAG','В КОРЗИНЕ');$('#add').classList.add('done');clearTimeout(timer);timer=setTimeout(select,1300)}
 document.onkeydown=e=>{if(modal.open)return;if(e.key==='Escape')back();if(e.key==='ArrowLeft')moveBy(-1);if(e.key==='ArrowRight')moveBy(1)}
-</script><script src="controls.js"></script><script src="boutique.js"></script><script src="rail.js"></script><script>clearRail();save()</script></html>
+</script><script src="controls.js"></script><script src="boutique.js?v=ru-2"></script><script src="rail.js"></script><script>clearRail();save()</script></html>

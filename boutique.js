@@ -1,5 +1,5 @@
 let ru=true,favorites=[];
-try{ru=localStorage.drizzleStoreLang!=='en';favorites=JSON.parse(localStorage.drizzleStars||'[]')}catch{}
+try{favorites=JSON.parse(localStorage.drizzleStars||'[]')}catch{}
 const t=(en,rus)=>ru?rus:en;
 const colors=['Вишнёвый','Небесно-голубой','Солнечно-жёлтый','Принт с лягушками','В коралловую полоску','Дымчатый'];
 const age=y=>ru?y+(y<5?' года':' лет'):y+'Y';
@@ -35,7 +35,7 @@ function localize(){
  labels('#big',t('Drag to rotate or pull a sleeve','Поверните плащ или потяните за рукав'));
  labels('dialog .row:first-child .qty',t('Close','Закрыть'));
  $('h1').textContent=$('article h2').textContent=itemName(i);
- $('article p').textContent=(ru?colors[i]:coats[i][1])+(fx.mode!=='rail'?' · '+money(coats[i][2]):'');
+ $('article p').textContent=(ru?colors[i]:coats[i][1])+ ' · '+money(coats[i][2]);
  all('.item').forEach((el,n)=>el.ariaLabel=itemName(n));
  all('.sizes button').forEach((el,n)=>el.textContent=age(2+n*2));
  all('header span').forEach(el=>el.textContent=t('DRIZZLE  /  SPRING RAIN  ●  MADE TO SPLASH','DRIZZLE  /  ВЕСЕННИЙ ДОЖДЬ  ●  ПО ЛУЖАМ'));
@@ -43,13 +43,13 @@ function localize(){
  if($('#big small'))$('#big small').textContent=fx.mode==='rail'?t('360° · DRAG TO TURN OR PULL A SLEEVE','360° · ВРАЩАЙТЕ ИЛИ ТЯНИТЕ ЗА РУКАВ'):t('360° · DRAG TO TURN','360° · ПОВЕРНИТЕ ПЛАЩ');
  if(!chosen){
   $('h1').textContent=t('Spring Rain','Весенний дождь');
-  $('#price').textContent=t('6 raincoats','6 дождевиков');
+  $('#price').textContent=t('From ','от ')+money(Math.min(...coats.map(c=>c[2])));
   $('#view').firstChild.nodeValue=t('CHOOSE A COAT ','ВЫБРАТЬ ');
   $('#mini output').textContent='— / 06'
  }
  hearts()
 }
-$('#lang').onclick=()=>{ru=!ru;try{localStorage.drizzleStoreLang=ru?'ru':'en'}catch{}localize();select()};
+$('#lang').onclick=()=>{ru=!ru;localize();select()};
 function toggleFav(n){
  favorites=favorites.includes(n)?favorites.filter(x=>x!==n):[...favorites,n];
  try{localStorage.drizzleStars=JSON.stringify(favorites)}catch{}
